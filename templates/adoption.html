@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>FindMyPaw - Adoption</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <nav>
+        <h1>🐾 FindMyPaw</h1>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/pets/lost">Lost Pets</a>
+        <a href="/pets/found">Found Pets</a>
+        <a href="/adoption">Adopt</a>
+        <a href="/profile">My Profile</a>
+        {% if user and user.role == "admin" %}
+        <a href="/admin" style="color:#c2632a; font-weight:600;">Admin</a>
+        {% endif %}
+        <a href="/logout">Logout</a>
+    </nav>
+    <div class="container">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+            <h2>Adoption Listings</h2>
+            <a href="/adoption/new" class="btn">+ Add Listing</a>
+        </div>
+        {% if listings %}
+        <div class="matches-grid">
+            {% for listing in listings %}
+            <div class="match-card">
+                {% if listing.image_path %}
+                <img src="/static/uploads/{{ listing.image_path }}" alt="{{ listing.pet_name }}">
+                {% else %}
+                <div style="height:200px; background:#f5ede5; display:flex; align-items:center; justify-content:center; font-size:2em;">🐾</div>
+                {% endif %}
+                <p><strong>{{ listing.pet_name or "Unknown" }}</strong></p>
+                <p>{{ listing.species }} • {{ listing.breed or "Unknown breed" }}</p>
+                <p>Age: {{ listing.age or "Unknown" }}</p>
+                <p style="color:#8a7968;">{{ listing.description }}</p>
+                {% if listing.user_id == session.get("user_id") %}
+                <form method="POST" action="/adoption/{{ listing.id }}/adopt" style="padding:0 14px 14px;">
+                    <button type="submit" style="width:100%; padding:8px; background:#27ae60; color:white; border:none; border-radius:8px; cursor:pointer; font-size:0.9em;">
+                        Mark as Adopted
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="no-matches">
+            <h3>No adoption listings yet</h3>
+            <p>Be the first to add a pet for adoption.</p>
+            <a href="/adoption/new" class="btn">Add Listing</a>
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>

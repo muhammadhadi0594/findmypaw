@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>FindMyPaw - Match Results</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <nav>
+        <h1>🐾 FindMyPaw</h1>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/pets/lost">Lost Pets</a>
+        <a href="/pets/found">Found Pets</a>
+        <a href="/adoption">Adopt</a>
+        <a href="/profile">My Profile</a>
+        {% if user and user.role == "admin" %}
+        <a href="/admin" style="color:#c2632a; font-weight:600;">Admin</a>
+        {% endif %}
+        <a href="/logout">Logout</a>
+    </nav>
+    <div class="container">
+        <h2>Match Results for {{ report.pet_name or "Unknown Pet" }}</h2>
+        <div class="submitted-report">
+            <img src="/static/uploads/{{ report.image_path }}" alt="Your pet">
+            <div>
+                <p><strong>Type:</strong> {{ report.report_type | capitalize }} Pet</p>
+                <p><strong>Species:</strong> {{ report.species }}</p>
+                <p><strong>Breed:</strong> {{ report.breed or "Unknown" }}</p>
+                <p><strong>Location:</strong> {{ report.location }}</p>
+            </div>
+        </div>
+        {% if matched_reports %}
+            <h3 style="margin-bottom:16px;">Potential Matches Found ({{ matched_reports|length }})</h3>
+            <div class="matches-grid">
+                {% for match, candidate in matched_reports %}
+                <div class="match-card">
+                    <img src="/static/uploads/{{ candidate.image_path }}" alt="Match">
+                    <div class="match-score {{ "high" if match.similarity_score > 0.80 else "medium" }}">
+                        {{ (match.similarity_score * 100) | round(1) }}% match
+                    </div>
+                    <p><strong>{{ candidate.pet_name or "Unknown" }}</strong></p>
+                    <p>{{ candidate.species }} • {{ candidate.breed or "Unknown breed" }}</p>
+                    <p>📍 {{ candidate.location }}</p>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="no-matches">
+                <h3>No matches found yet</h3>
+                <p>Your report has been saved. We will match it automatically when a matching pet is reported.</p>
+                <a href="/dashboard" class="btn">Back to Dashboard</a>
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>

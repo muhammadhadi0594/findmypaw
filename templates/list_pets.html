@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>FindMyPaw - {{ report_type | capitalize }} Pets</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <nav>
+        <h1>🐾 FindMyPaw</h1>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/pets/lost">Lost Pets</a>
+        <a href="/pets/found">Found Pets</a>
+        <a href="/adoption">Adopt</a>
+        <a href="/profile">My Profile</a>
+        {% if user and user.role == "admin" %}
+        <a href="/admin" style="color:#c2632a; font-weight:600;">Admin</a>
+        {% endif %}
+        <a href="/logout">Logout</a>
+    </nav>
+    <div class="container">
+        <h2>{{ "Lost" if report_type == "lost" else "Found" }} Pets</h2>
+        {% if reports %}
+        <div class="matches-grid">
+            {% for report in reports %}
+            <div class="match-card">
+                <img src="/static/uploads/{{ report.image_path }}" alt="{{ report.pet_name }}">
+                <p><strong>{{ report.pet_name or "Unknown" }}</strong></p>
+                <p>{{ report.species }} • {{ report.breed or "Unknown breed" }}</p>
+                <p>📍 {{ report.location }}</p>
+                <p>{{ report.created_at.strftime("%d %b %Y") }}</p>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="no-matches">
+            <p>No {{ report_type }} pet reports yet.</p>
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>

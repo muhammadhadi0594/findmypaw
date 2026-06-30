@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>FindMyPaw - Report Pet</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <nav>
+        <h1>🐾 FindMyPaw</h1>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/pets/lost">Lost Pets</a>
+        <a href="/pets/found">Found Pets</a>
+        <a href="/adoption">Adopt</a>
+        <a href="/profile">My Profile</a>
+        {% if user and user.role == "admin" %}
+        <a href="/admin" style="color:#c2632a; font-weight:600;">Admin</a>
+        {% endif %}
+        <a href="/logout">Logout</a>
+    </nav>
+    <div class="container">
+        <h2>{{ "Report Lost Pet" if report_type == "lost" else "Report Found Pet" }}</h2>
+        <div class="form-box">
+            <div class="upload-notice">
+                📸 For best matching results, upload a clear, well-lit photo showing the pet's full body.
+            </div>
+            <form method="POST" enctype="multipart/form-data">
+                <label>Pet Name (if known)</label>
+                <input type="text" name="pet_name" placeholder="e.g. Max">
+                <label>Species</label>
+                <select name="species">
+                    <option value="dog">Dog</option>
+                    <option value="cat">Cat</option>
+                    <option value="other">Other</option>
+                </select>
+                <label>Breed (if known)</label>
+                <input type="text" name="breed" placeholder="e.g. German Shepherd">
+                <label>Color</label>
+                <input type="text" name="color" placeholder="e.g. Brown and white">
+                <label>Last Seen Location</label>
+                <input type="text" name="location" placeholder="e.g. DHA Phase 5, Lahore">
+                <label>Description</label>
+                <textarea name="description" rows="4" placeholder="Any distinctive features, collar color, etc."></textarea>
+                <label>Pet Photo</label>
+                <input type="file" name="image" accept="image/*" required onchange="previewImage(this)">
+                <img id="preview" src="" style="display:none; max-width:100%; margin-top:10px; border-radius:8px;">
+                <button type="submit" id="submitBtn">
+                    {{ "Submit & Find Matches" if report_type == "lost" else "Submit Found Pet" }}
+                </button>
+                <p class="notice">After submitting, please wait a few seconds while we search for matches.</p>
+            </form>
+        </div>
+    </div>
+    <script>
+        function previewImage(input) {
+            const preview = document.getElementById("preview");
+            if (input.files && input.files[0]) {
+                preview.src = URL.createObjectURL(input.files[0]);
+                preview.style.display = "block";
+            }
+        }
+        document.querySelector("form").addEventListener("submit", function() {
+            document.getElementById("submitBtn").textContent = "Processing...";
+            document.getElementById("submitBtn").disabled = true;
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>FindMyPaw - Dashboard</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <nav>
+        <h1>🐾 FindMyPaw</h1>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/pets/lost">Lost Pets</a>
+        <a href="/pets/found">Found Pets</a>
+        <a href="/adoption">Adopt</a>
+        <a href="/profile">My Profile</a>
+        {% if user and user.role == "admin" %}
+        <a href="/admin" style="color:#c2632a; font-weight:600;">Admin</a>
+        {% endif %}
+        <a href="/logout">Logout</a>
+    </nav>
+    <div class="container">
+        <div class="welcome-box">
+            <h2>Welcome back, {{ user_name }} 👋</h2>
+            <p>Help reunite lost pets with their families.</p>
+        </div>
+        <div class="action-cards">
+            <a href="/pets/lost/new" class="card">
+                <div class="card-icon">🔍</div>
+                <h3>Report Lost Pet</h3>
+                <p>My pet is missing</p>
+            </a>
+            <a href="/pets/found/new" class="card">
+                <div class="card-icon">🐾</div>
+                <h3>Report Found Pet</h3>
+                <p>I found a stray pet</p>
+            </a>
+            <a href="/adoption" class="card">
+                <div class="card-icon">🏠</div>
+                <h3>Adoption Listings</h3>
+                <p>Find a pet to adopt</p>
+            </a>
+            <a href="/profile" class="card">
+                <div class="card-icon">👤</div>
+                <h3>My Profile</h3>
+                <p>View my reports</p>
+            </a>
+        </div>
+    </div>
+</body>
+</html>

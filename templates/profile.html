@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>FindMyPaw - My Profile</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <nav>
+        <h1>🐾 FindMyPaw</h1>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/pets/lost">Lost Pets</a>
+        <a href="/pets/found">Found Pets</a>
+        <a href="/adoption">Adopt</a>
+        <a href="/profile">My Profile</a>
+        <a href="/logout">Logout</a>
+    </nav>
+    <div class="container">
+        <div class="profile-header">
+            <div class="profile-avatar">{{ user.name[0].upper() }}</div>
+            <div>
+                <h2>{{ user.name }}</h2>
+                <p>{{ user.email }}</p>
+                <p class="joined">Member since {{ user.created_at.strftime("%B %Y") }}</p>
+            </div>
+        </div>
+
+        <div class="profile-stats">
+            <div class="stat-pill">
+                <span class="stat-num">{{ lost_reports|length }}</span>
+                <span class="stat-label">Lost Reports</span>
+            </div>
+            <div class="stat-pill">
+                <span class="stat-num">{{ found_reports|length }}</span>
+                <span class="stat-label">Found Reports</span>
+            </div>
+            <div class="stat-pill">
+                <span class="stat-num">{{ (lost_reports + found_reports) | selectattr("status", "equalto", "matched") | list | length }}</span>
+                <span class="stat-label">Matched</span>
+            </div>
+        </div>
+
+        {% if lost_reports %}
+        <h3 class="section-heading">My Lost Pet Reports</h3>
+        <div class="report-list">
+            {% for report in lost_reports %}
+            <div class="report-row">
+                <img src="/static/uploads/{{ report.image_path }}" alt="{{ report.pet_name }}">
+                <div class="report-row-info">
+                    <strong>{{ report.pet_name or "Unknown" }}</strong>
+                    <span>{{ report.species }} • {{ report.breed or "Unknown breed" }}</span>
+                    <span>📍 {{ report.location or "No location" }}</span>
+                    <span>{{ report.created_at.strftime("%d %b %Y") }}</span>
+                </div>
+                <div class="report-row-right">
+                    <span class="status-badge status-{{ report.status }}">{{ report.status }}</span>
+                    {% if report.status == "active" %}
+                    <form method="POST" action="/pets/{{ report.id }}/close" style="margin-top:8px;">
+                        <button type="submit" class="close-btn" onclick="return confirm('Mark this report as closed?')">
+                            Close Report
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if found_reports %}
+        <h3 class="section-heading">My Found Pet Reports</h3>
+        <div class="report-list">
+            {% for report in found_reports %}
+            <div class="report-row">
+                <img src="/static/uploads/{{ report.image_path }}" alt="{{ report.pet_name }}">
+                <div class="report-row-info">
+                    <strong>{{ report.pet_name or "Unknown" }}</strong>
+                    <span>{{ report.species }} • {{ report.breed or "Unknown breed" }}</span>
+                    <span>📍 {{ report.location or "No location" }}</span>
+                    <span>{{ report.created_at.strftime("%d %b %Y") }}</span>
+                </div>
+                <div class="report-row-right">
+                    <span class="status-badge status-{{ report.status }}">{{ report.status }}</span>
+                    {% if report.status == "active" %}
+                    <form method="POST" action="/pets/{{ report.id }}/close" style="margin-top:8px;">
+                        <button type="submit" class="close-btn" onclick="return confirm('Mark this report as closed?')">
+                            Close Report
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if not lost_reports and not found_reports %}
+        <div class="no-matches" style="margin-top:30px;">
+            <h3>No reports yet</h3>
+            <p>You have not submitted any lost or found pet reports.</p>
+            <a href="/pets/lost/new" class="btn">Report a Lost Pet</a>
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>
